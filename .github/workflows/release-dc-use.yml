@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 concurrency:
   group: release-dc-use
@@ -122,20 +121,21 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v${RELEASE_VERSION}"
-          gh release view "$TAG" --json isDraft,isPrerelease,isLatest,assets \
-            --jq '{draft: .isDraft, prerelease: .isPrerelease, latest: .isLatest, assets: [.assets[].name]}'
+          gh release view "$TAG" --json isDraft,isPrerelease,assets \
+            --jq '{draft: .isDraft, prerelease: .isPrerelease, assets: [.assets[].name]}'
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "false"
           test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = "false"
-          test "$(gh release view "$TAG" --json isLatest --jq .isLatest)" = "true"
-          gh release download "$TAG" --pattern "$CHECKSUMS" --dir "$RUNNER_TEMP"
-          (cd "$RUNNER_TEMP" && sha256sum -c "$CHECKSUMS")
+          test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
+          VERIFY_DIR="$(mktemp -d "$RUNNER_TEMP/ccs-release-verify.XXXXXX")"
+          gh release download "$TAG" --pattern "$ASSET" --pattern "$CHECKSUMS" --dir "$VERIFY_DIR"
+          (cd "$VERIFY_DIR" && sha256sum -c "$CHECKSUMS")
 
       - name: Report failure
         if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue create \
-            --title "[automation] dc-use release failed" \
-            --body "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            || true
+          echo "::error::dc-use release failed; inspect the failed step in this run"
+          {
+            echo "## dc-use release failed"
+            echo
+            echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } >> "$GITHUB_STEP_SUMMARY"
