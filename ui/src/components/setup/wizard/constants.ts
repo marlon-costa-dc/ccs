@@ -6,9 +6,11 @@
 
 import type { ProviderOption } from './types';
 import {
+  CLIPROXY_PROVIDERS,
   type CLIProxyProvider,
   getProviderDescription,
   getProviderDisplayName,
+  getUnsupportedAuthStartReason,
 } from '@/lib/provider-config';
 
 /** Wizard display order - most recommended first */
@@ -29,11 +31,16 @@ const WIZARD_PROVIDER_ORDER: CLIProxyProvider[] = [
   'qoder',
 ];
 
-export const PROVIDERS: ProviderOption[] = WIZARD_PROVIDER_ORDER.map((id) => ({
-  id,
-  name: getProviderDisplayName(id),
-  description: getProviderDescription(id),
-}));
+export const PROVIDERS: ProviderOption[] = [
+  ...WIZARD_PROVIDER_ORDER,
+  ...CLIPROXY_PROVIDERS.filter((id) => !WIZARD_PROVIDER_ORDER.includes(id)),
+]
+  .filter((id) => id !== 'ghcp' && getUnsupportedAuthStartReason(id) === null)
+  .map((id) => ({
+    id,
+    name: getProviderDisplayName(id),
+    description: getProviderDescription(id),
+  }));
 
 export const ALL_STEPS = ['provider', 'auth', 'variant', 'success'];
 

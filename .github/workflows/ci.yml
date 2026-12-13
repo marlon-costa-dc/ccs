@@ -112,6 +112,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -141,6 +143,13 @@ jobs:
 
       - name: Test
         run: bun run test:all
+
+      - name: Test affected UI and shared runtime
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- ui src package.json bun.lock; then
+            cd ui
+            bun run test:run --maxWorkers=2
+          fi
 
       - name: Test CLI e2e
         env:

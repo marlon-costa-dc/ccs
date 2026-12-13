@@ -10,6 +10,7 @@ import {
   getProviderFallbackVisual,
   getProviderLogoAsset,
   getProviderSection,
+  getUnsupportedAuthStartReason,
   getRequestedUpstreamModelRuleErrors,
   getRequestedModelId,
   groupProvidersBySection,
@@ -79,10 +80,16 @@ describe('provider presentation metadata', () => {
     expect(isPlusExtraProvider('gemini')).toBe(false);
   });
 
-  it('keeps every non-deprecated canonical provider available in the setup wizard', () => {
+  it('keeps every non-deprecated provider with supported account linking in the setup wizard', () => {
     expect(WIZARD_PROVIDERS.map((provider) => provider.id).sort()).toEqual(
-      CLIPROXY_PROVIDERS.filter((provider) => provider !== 'ghcp').sort()
+      CLIPROXY_PROVIDERS.filter(
+        (provider) => provider !== 'ghcp' && getUnsupportedAuthStartReason(provider) === null
+      ).sort()
     );
+    expect(WIZARD_PROVIDERS.map((provider) => provider.id)).toContain('zai');
+    expect(WIZARD_PROVIDERS.map((provider) => provider.id)).not.toContain('opencode');
+    expect(WIZARD_PROVIDERS.map((provider) => provider.id)).not.toContain('opencode-go');
+    expect(WIZARD_PROVIDERS.map((provider) => provider.id)).not.toContain('ghcp');
   });
 
   it('groups provider-backed data by shared section metadata', () => {
