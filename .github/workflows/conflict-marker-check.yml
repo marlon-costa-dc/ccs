@@ -5,8 +5,14 @@ on:
   push:
     branches: [dc-use, main]
 
+permissions:
+  contents: read
+
 jobs:
   check-conflict-markers:
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(fromJSON('["COLLABORATOR","MEMBER","OWNER"]'), github.event.pull_request.author_association)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
