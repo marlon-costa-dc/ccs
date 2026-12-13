@@ -13,6 +13,8 @@ import type { AiProviderFamilyId, AiProviderModelAlias } from '../../../src/clip
 import { PLUS_ONLY_PROVIDERS } from '../../../src/cliproxy/types';
 import i18n from './i18n';
 
+export { getUnsupportedAuthStartReason } from '../../../src/cliproxy/provider-capabilities';
+
 // Monorepo contract: UI consumes provider capability constants directly from backend
 // to enforce one source of truth and prevent provider drift across surfaces.
 
